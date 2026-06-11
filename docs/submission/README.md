@@ -10,7 +10,7 @@
 
 | Devpost field | Status | Use this |
 |---------------|--------|----------|
-| **Code\*** | ✅ Ready | https://github.com/mPowerKriya/v0-infinityguardian-system-build |
+| **Code\*** | ✅ Ready | https://github.com/mPowerKriya/infinityguardian-submission |
 | **Video\*** | ⏳ Record | Script: `DEMO_VIDEO_SCRIPT.md` · Tools: `DEMO_VIDEO_PRODUCTION_GUIDE.md` |
 | **Architecture diagram\*** | ✅ Ready | Upload `architecture-diagram.png` (regenerate from `.mmd` if needed) |
 | **Testing access\*** | ✅ Ready | Paste from `TESTING_ACCESS_DEVPOST.md` + password in private note |
