@@ -1,0 +1,59 @@
+%%{init: {'theme':'dark','themeVariables':{'fontFamily':'Inter, system-ui, sans-serif','fontSize':'14px'}}}%%
+flowchart TB
+
+  subgraph L1["1 — Experience & executive layer · role-tailored visibility"]
+    direction LR
+    WAR["Operators → Notion war room<br/><small>Live 3-domain board · ranked root cause · remediation to execute</small>"]
+    CXO["Executives → InfinityCXO<br/><small>SLA & cost-risk exposure · business impact · exportable brief</small>"]
+    OPS["Customers & management → Dynamic portal<br/><small>Role-scoped status · approvals & sign-offs · verifiable receipts</small>"]
+  end
+
+  subgraph L2["2 — Orchestration gateways · three modes"]
+    direction LR
+    M1["Mode 1 · Contingency<br/><small>Parallel impact modeling · zero auto-execution</small>"]
+    M2["Mode 2 · Operations<br/><small>Parallel investigators · cross-domain root cause</small>"]
+    M3["Mode 3 · Governance<br/><small>Continuous QHSE compliance scanning</small>"]
+  end
+
+  subgraph L3["3 — Cognitive agent mesh · Google Cloud"]
+    FLASH["Gemini 2.0 Flash<br/><small>Lens & brief engine</small>"]
+    MESH["Cloud Run · ADK 2.0 agent mesh<br/><small>ParallelAgent teams: Network · App · Infra</small>"]
+    SYN["Sequential correlation synthesizer<br/><small>Gemini 2.5 Pro</small>"]
+    PLAN["Ranked root cause & remediation plan<br/><small>Human click-to-execute</small>"]
+    FLASH --> MESH --> SYN --> PLAN
+  end
+
+  subgraph L4["4 — Data fabric & MCP integration plane"]
+    direction LR
+    SUPA["Supabase<br/><small>Real-time event & state ledger</small>"]
+    KNOW["Knowledge Pack<br/><small>Grounding engine · cited runbooks & SOPs</small>"]
+    BRIDGE["Integration bridges<br/><small>Live MCP connectors · Slack & Notion</small>"]
+  end
+
+  subgraph L5["5 — Trust, security & compliance ledger"]
+    direction LR
+    KMS["Cloud KMS<br/><small>Cryptographic receipt signer</small>"]
+    GCS["Cloud Storage<br/><small>Tamper-proof audit vault</small>"]
+    VERIFY["Verification portal<br/><small>Instant receipt verify · ISO / OSHAD</small>"]
+  end
+
+  L1 --> L2 --> L3 --> L4
+  L3 --> L5
+  PLAN -. "results & approvals" .-> OPS
+  KMS --> GCS --> VERIFY
+
+  GUARD["**Operational guardrail** — no remediation or infrastructure change executes autonomously;<br/>every action requires explicit human sign-off in the Operations workspace"]
+  PLAN --> GUARD
+
+  classDef t1 fill:#0C1626,stroke:#22D3EE,color:#E8F0F7
+  classDef t2 fill:#0C1626,stroke:#8B7CF6,color:#E8F0F7
+  classDef t3 fill:#0B1A2B,stroke:#34D8EE,color:#E8F0F7
+  classDef t4 fill:#0C1626,stroke:#38BDF8,color:#E8F0F7
+  classDef t5 fill:#0C1626,stroke:#22C55E,color:#E8F0F7
+  classDef guard fill:#19140A,stroke:#F59E0B,color:#F0B45A
+  class CXO,OPS,WAR t1
+  class M1,M2,M3 t2
+  class FLASH,MESH,SYN,PLAN t3
+  class SUPA,KNOW,BRIDGE t4
+  class KMS,GCS,VERIFY t5
+  class GUARD guard

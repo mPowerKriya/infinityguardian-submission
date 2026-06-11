@@ -1,0 +1,98 @@
+%%{init: {'theme':'dark','themeVariables':{'fontFamily':'Inter, system-ui, sans-serif','fontSize':'13px','lineColor':'#3A6E85','clusterBkg':'#0B1422','clusterBorder':'#34D8EE'}}}%%
+flowchart TB
+
+  %% ==== External actors ====
+  subgraph ACT["External actors"]
+    direction LR
+    USR["Operators · approvers · executives · viewers"]
+    JUDGE["Judges — /showcase (no login)"]
+    CRON["Cloud Scheduler — governance cron"]
+  end
+
+  %% ==== Layer 1: Experience ====
+  subgraph L1["Layer 1 — Experience & executive · Next.js UI"]
+    direction LR
+    UI_OPS["Operator surfaces<br/><small>/dashboard · /operations workspace · /contingency · /compliance</small>"]:::live
+    UI_EXEC["Executive & public<br/><small>/executive · InfinityCXO · /showcase · /audit/verify</small>"]:::live
+    UI_RT["Realtime & knowledge UI<br/><small>Agent Stream · Knowledge Pack · Operator Brief · HITL approve</small>"]:::live
+    UI_AUTH["Auth & RBAC<br/><small>Supabase + UIHub · RouteGuard + middleware · viewer→sysadmin</small>"]:::live
+  end
+
+  %% ==== Layer 2: BFF ====
+  subgraph L2["Layer 2 — Orchestration / BFF · Vercel · Next.js 16 route handlers"]
+    direction LR
+    API_RUN["Run / mode APIs<br/><small>/api/crisis/run · /api/warroom/run (Notion-first) · /api/governance/scan</small>"]:::live
+    API_OPS["Ops pipeline + HITL<br/><small>analyze · lenses · scenarios · approve-plan · approve-scenario · pause/resume</small>"]:::live
+    API_STREAM["Stream + knowledge<br/><small>/api/agent/stream (SSE) · events · health · /api/knowledge/brief · sources</small>"]:::live
+    API_GOV["CXO · audit · A2A · admin<br/><small>/api/cxo/brief · /api/audit/{pubkey,verify} · /api/agent-mesh · /api/admin/orchestrator</small>"]:::live
+    ENGINE["Agent-engine abstraction · lib/agent-engine<br/><small>factory · base-adapter · telemetry · tool-registry · adapters: Google ADK / LangGraph / OpenAI / Claude</small>"]:::live
+  end
+
+  %% ==== Layer 3: Agent mesh ====
+  subgraph L3["Layer 3 — Cognitive agent mesh · Cloud Run · Python · Google ADK 2.0"]
+    direction LR
+    RT["FastAPI runtime · agents/main.py<br/><small>POST /api/v1/agent/run · /health · /config · /pubkey</small>"]:::live
+    M1["Mode 1 · Crisis · ParallelAgent<br/><small>ThreatIngest · ImpactModeler · LifeSafetyCoordinator · AssetProtectionCoordinator</small>"]:::live
+    M2["Mode 2 · War Room → synthesis<br/><small>Network · App · Infra investigators → CorrelationSynthesizer → Responder (HITL)</small>"]:::live
+    M3["Mode 3 · Governance<br/><small>ComplianceDefender — QHSE scan</small>"]:::live
+    MODELS["Models & tools<br/><small>Gemini 2.5 Pro · 2.0 Flash · AuditScribe · ImpactModel (Monte Carlo) · mcp_loader</small>"]:::live
+  end
+
+  %% ==== Layer 4: Data & MCP ====
+  subgraph L4["Layer 4 — Data fabric & MCP integration"]
+    direction LR
+    DB[("Supabase · infinity_guardian<br/><small>runs · agent_events · signed_receipts · qhse_flags · domain/root_cause_hypotheses</small>")]:::live
+    DB2[("Support tables<br/><small>scenarios · forecasts · facilities · incidents · integrations · admin_config · system_orchestrator_config · profiles · war_room_definitions · run_knowledge_sources</small>")]:::live
+    MCP["MCP registry · tool-registry.ts<br/><small>Notion · Slack (live) · InfinityCMD · UIHub (preview) · 10 synthetic</small>"]:::preview
+    KNOW["Knowledge & grounding<br/><small>demo-corpus (12 files) · run_knowledge_sources · cited lenses (Gemini Flash)</small>"]:::live
+  end
+
+  %% ==== Layer 5: Trust ====
+  subgraph L5["Layer 5 — Trust, security & compliance"]
+    direction LR
+    SIGN["AuditScribe · agents/tools/audit_scribe.py<br/><small>JCS canonicalize → SHA-256 → Cloud KMS ECDSA P-256 sign</small>"]:::live
+    VAULT[("Immutable audit vault<br/><small>GCS append-only (versioned) · signed_receipts hash chain</small>")]:::live
+    VERIFY["Verify & discover<br/><small>/api/audit/pubkey (PEM) → /audit/verify (WebCrypto) · /.well-known/agent-mesh.json (A2A, 15 agents)</small>"]:::live
+  end
+
+  %% ==== Deployment ====
+  subgraph DEP["Deployment & runtime"]
+    direction LR
+    VERCEL["Vercel — Next.js 16 BFF (v0.5.21)"]:::live
+    CRUN["Cloud Run — Python agent backend<br/><small>optional · simulation fallback if AGENT_RUNTIME_SERVICE_URL unset</small>"]:::preview
+    GCP["Google Cloud — Vertex AI · Cloud KMS · Cloud Storage · Cloud Scheduler"]:::live
+  end
+
+  %% ==== Status legend ====
+  subgraph LEGEND["Status legend"]
+    direction LR
+    LG1["live"]:::live
+    LG2["BFF preview"]:::preview
+    LG3["synthetic"]:::synthetic
+    LG4["roadmap (documented)"]:::roadmap
+  end
+
+  %% ==== Edges (protocols) ====
+  ACT -->|HTTPS| L1
+  L1 -->|HTTPS fetch| L2
+  CRON -->|Bearer CRON_SECRET| API_GOV
+  ENGINE -->|"HTTPS POST · Bearer · sim fallback"| RT
+  RT --> M1
+  RT --> M2
+  RT --> M3
+  M1 --> MODELS
+  M2 --> MODELS
+  M3 --> MODELS
+  RT -->|"service-role writes"| DB
+  L2 -->|"Realtime → SSE relay"| DB
+  MODELS -->|"MCP · JSON-RPC"| MCP
+  API_STREAM -. grounding .-> KNOW
+  MODELS -->|"sign action"| SIGN
+  SIGN --> VAULT
+  VAULT --> VERIFY
+  VERIFY -. "pubkey / verify" .-> UI_EXEC
+
+  classDef live fill:#0C1F18,stroke:#22C55E,color:#E8F0F7
+  classDef preview fill:#1C1606,stroke:#F59E0B,color:#E8F0F7
+  classDef synthetic fill:#141A22,stroke:#64748B,color:#E8F0F7
+  classDef roadmap fill:#160E22,stroke:#8B7CF6,color:#E8F0F7,stroke-dasharray:5 4

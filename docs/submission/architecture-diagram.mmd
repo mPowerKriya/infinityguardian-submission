@@ -1,0 +1,93 @@
+flowchart TB
+  subgraph audience ["Judges and Operators"]
+    Browser[Browser]
+    Showcase["/showcase · A2A mesh · no login"]
+    AuditUI["/audit/verify"]
+  end
+
+  subgraph vercel ["Vercel — Next.js BFF v0.5.21"]
+    Mode1["Mode 1 · /contingency<br/>POST /api/crisis/run"]
+    Mode2["Mode 2 · /operations workspace"]
+    Mode3["Mode 3 · /compliance<br/>POST /api/governance/scan"]
+    Knowledge["Knowledge Pack API<br/>citations · Operator Brief"]
+    GeminiFlash["Gemini 2.0 Flash<br/>lenses · brief"]
+    WarRoomAPI["POST /api/warroom/run"]
+    NotionBFF["Notion page create FIRST"]
+    BFFPreview["BFF preview MCP<br/>Telemetry · Analytics · Control"]
+    OpsBundle["Execute Plan<br/>InfinityCMD MCP hybrid"]
+    SSE["SSE Agent Stream"]
+    CXO["/executive · InfinityCXO"]
+  end
+
+  subgraph gcp ["Google Cloud"]
+    CloudRun["Cloud Run · ADK 2.0<br/>stub default · optional live"]
+    Parallel["ParallelAgent<br/>Network · App · Infra"]
+    Sequential["SequentialAgent<br/>CorrelationSynthesizer"]
+    GeminiPro["Gemini 2.5 Pro"]
+    KMS["Cloud KMS · signed receipts"]
+    GCS["GCS · audit storage"]
+  end
+
+  subgraph data ["Data and MCP plane"]
+    Supabase["Supabase<br/>runs · agent_events · knowledge"]
+    DemoCorpus["Demo corpus · /demo-corpus"]
+    NotionMCP["Notion Bridge · LIVE"]
+    SlackMCP["Slack Bridge · LIVE"]
+    InfinityCMD["InfinityCMD MCP<br/>hybrid incident · task · WO"]
+    UIHub["UIHub · Incident MCP live-first"]
+    MCPReg["10 MCP synthetic registry<br/>Phase A · tool_invoke"]
+  end
+
+  subgraph roadmap ["Roadmap — documented · not default prod"]
+    LiveUIHub["Live UIHub MCP HTTP swap"]
+    NotebookEnt["NotebookLM Enterprise API"]
+    CodexSites["Codex Sites CXO portal"]
+    R11["R-11 full prompt orchestration"]
+    ADKModes["ADK live Crisis + Governance"]
+  end
+
+  Browser --> Showcase
+  Browser --> AuditUI
+  Browser --> Mode1
+  Browser --> Mode2
+  Browser --> Mode3
+  Browser --> CXO
+
+  Mode2 --> Knowledge
+  Knowledge --> GeminiFlash
+  Knowledge --> DemoCorpus
+  Knowledge --> Supabase
+  Mode2 --> WarRoomAPI
+  WarRoomAPI --> NotionBFF
+  NotionBFF --> NotionMCP
+  WarRoomAPI --> BFFPreview
+  BFFPreview --> SSE
+  WarRoomAPI -->|"dispatch after Notion URL"| CloudRun
+  Mode1 --> CloudRun
+  Mode3 --> CloudRun
+
+  CloudRun --> Parallel
+  Parallel --> Sequential
+  Sequential --> GeminiPro
+  CloudRun --> Supabase
+  WarRoomAPI --> Supabase
+  SSE --> Supabase
+  CloudRun --> NotionMCP
+  CloudRun --> SlackMCP
+  CloudRun --> MCPReg
+
+  OpsBundle --> InfinityCMD
+  OpsBundle --> UIHub
+  Mode2 --> OpsBundle
+
+  AuditUI --> KMS
+  KMS --> GCS
+
+  BFFPreview -.-> LiveUIHub
+  CXO -.-> CodexSites
+  Knowledge -.-> NotebookEnt
+  CloudRun -.-> R11
+  CloudRun -.-> ADKModes
+
+  classDef roadmapNode fill:#f8f9fa,stroke:#6c757d,stroke-dasharray:6 4
+  class LiveUIHub,NotebookEnt,CodexSites,R11,ADKModes roadmapNode
